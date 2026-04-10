@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Esteticash</title>
+  <link rel="stylesheet" href="estilos.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+
+<!-- CABEÇALHO -->
+<header class="topo-site" role="banner" aria-label="Cabeçalho do sistema">
+  <div class="barra-superior">
+    <button class="btn-menu" aria-label="Abrir menu" aria-controls="menu-lateral" aria-expanded="false">☰</button>
+    <a class="marca-site" href="#" data-ir="pagina-dashboard" aria-label="Esteticash — início">
+      <img src="logo-esteticash.png" alt="Esteticash" class="logo-pequena">
+    </a>
+    <form class="busca-site" role="search" aria-label="Pesquisar">
+      <label for="campo-pesquisa" class="sr-apenas">Buscar funcionalidade</label>
+      <input id="campo-pesquisa" name="q" type="search" placeholder="Buscar funcionalidade" />
+      <button type="submit" class="botao-icone2" aria-label="Buscar">
+        <img src="icone-lupa.svg" alt="Buscar" class="icone-imagem-pequeno">
+      </button>
+    </form>
+    <div class="perfil-wrap">
+      <button id="btnPerfil" class="perfil-usuario botao-icone"
+              aria-label="Perfil do usuário" aria-haspopup="menu"
+              aria-expanded="false" aria-controls="menuUsuario">
+        <img src="usuario.svg" alt="Perfil do usuário" class="icone-usuario">
+      </button>
+      <div id="menuUsuario" class="dropdown-usuario" role="menu" hidden>
+        <div class="item-nome-usuario" id="nome-usuario-display"></div>
+        <button class="item-menu-usuario" role="menuitem" id="btn-sair">Sair</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="mask-menu" hidden></div>
+
+<div class="container-app" id="conteudo-principal">
+  <!-- MENU LATERAL -->
+  <nav class="menu-lateral" id="menu-lateral" aria-label="Navegação principal">
+    <ul class="lista-menu">
+      <li><button class="item-menu" data-pagina="pagina-dashboard">Dashboard</button></li>
+      <li class="grupo-menu">
+        <button class="item-menu colapsar" aria-expanded="true" aria-controls="grupo-cadastros">
+          Cadastros <span aria-hidden="true">▾</span>
+        </button>
+        <ul id="grupo-cadastros" class="submenu aberto">
+          <li><button class="subitem-menu" data-pagina="pagina-clientes">
+            <img src="ic-clientes.svg" alt="" aria-hidden="true" class="icone-submenu"> Clientes</button></li>
+          <li><button class="subitem-menu" data-pagina="pagina-servicos">
+            <img src="ic-servicos.svg" alt="" aria-hidden="true" class="icone-submenu"> Serviços</button></li>
+          <li><button class="subitem-menu" data-pagina="pagina-formas-lista">
+            <img src="ic-cadastrar.svg" alt="" aria-hidden="true" class="icone-submenu"> Formas de pagamento</button></li>
+        </ul>
+      </li>
+      <li class="grupo-menu">
+        <button class="item-menu colapsar" aria-expanded="true" aria-controls="grupo-presenca">
+          Presença <span aria-hidden="true">▾</span>
+        </button>
+        <ul id="grupo-presenca" class="submenu aberto">
+          <li><button class="subitem-menu" data-pagina="pagina-registro-presenca">
+            <img src="ic-presenca.svg" alt="" aria-hidden="true" class="icone-submenu"> Registro de presença</button></li>
+          <li><button class="subitem-menu" data-pagina="pagina-sessoes-pendentes">
+            <img src="ic-sessoes.svg" alt="" aria-hidden="true" class="icone-submenu"> Sessões pendentes</button></li>
+        </ul>
+      </li>
+      <li class="grupo-menu">
+        <button class="item-menu colapsar" aria-expanded="true" aria-controls="grupo-mov">
+          Movimentação <span aria-hidden="true">▾</span>
+        </button>
+        <ul id="grupo-mov" class="submenu aberto">
+          <li><button class="subitem-menu" data-pagina="pagina-registro-entrada">
+            <img src="ic-reg-entrada.svg" alt="" aria-hidden="true" class="icone-submenu"> Registro de entrada</button></li>
+          <li><button class="subitem-menu" data-pagina="pagina-registro-saida">
+            <img src="ic-reg-saida.svg" alt="" aria-hidden="true" class="icone-submenu"> Registro de saída</button></li>
+          <li><button class="subitem-menu" data-pagina="pagina-transf">
+            <img src="ic-transferencia.svg" alt="" aria-hidden="true" class="icone-submenu"> Registro de Transferência</button></li>
+        </ul>
+      </li>
+      <li class="grupo-menu">
+        <button class="item-menu colapsar" aria-expanded="true" aria-controls="grupo-extrato">
+          Extrato <span aria-hidden="true">▾</span>
+        </button>
+        <ul id="grupo-extrato" class="submenu aberto">
+          <li><button class="subitem-menu" data-pagina="pagina-extrato-entradas">
+            <img src="ic-ext-entrada.svg" alt="" aria-hidden="true" class="icone-submenu"> Extrato de entradas</button></li>
+          <li><button class="subitem-menu" data-pagina="pagina-extrato-saidas">
+            <img src="ic-ext-saidas.svg" alt="" aria-hidden="true" class="icone-submenu"> Extrato de saídas</button></li>
+          <li><button class="subitem-menu" data-pagina="pagina-extrato-transferencias">
+            <img src="ic-ext-transf.svg" alt="" aria-hidden="true" class="icone-submenu"> Extrato de transferências</button></li>
+          <li><button class="subitem-menu" data-pagina="pagina-extrato-geral">
+            <img src="ic-ext-geral.png" alt="" aria-hidden="true" class="icone-submenu"> Extrato Geral</button></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <main class="area-paginas" role="main">
+
+    <!-- LOGIN -->
+    <section id="pagina-login" class="pagina" aria-labelledby="titulo-login">
+      <div class="grade-login">
+        <div class="lado-logo">
+          <img src="logo-esteticashgrande.png" alt="Esteticash" class="logo-grande-imagem">
+        </div>
+        <div class="cartao-login" role="region" aria-label="Acesso ao sistema">
+          <div class="abas-login" role="tablist">
+            <span aria-selected="true" class="aba-login ativa" id="aba-entrar">Entrar</span>
+            <button role="tab" aria-selected="false" class="aba-login" id="aba-cadastrar">Cadastrar</button>
+          </div>
+          <form id="form-entrar" class="bloco-formulario visivel">
+            <div id="erro-login" class="msg-erro oculto"></div>
+            <div class="campo">
+              <label for="login-email">Email</label>
+              <input id="login-email" type="email" autocomplete="username" placeholder="seuemail@exemplo.com" required />
+            </div>
+            <div class="campo">
+              <label for="login-senha">Senha</label>
+              <input id="login-senha" type="password" autocomplete="current-password" placeholder="••••••" required />
+            </div>
+            <button type="submit" class="botao-primario">Entrar</button>
+          </form>
+          <form id="form-cadastrar" class="bloco-formulario">
+            <div id="erro-cad" class="msg-erro oculto"></div>
+            <div class="campo">
+              <label for="cad-nome">Nome</label>
+              <input id="cad-nome" type="text" placeholder="Nome completo" required />
+            </div>
+            <div class="campo">
+              <label for="cad-email">Email</label>
+              <input id="cad-email" type="email" placeholder="seuemail@exemplo.com" required />
+            </div>
+            <div class="campo">
+              <label for="cad-senha">Senha</label>
+              <input id="cad-senha" type="password" placeholder="••••••" required />
+            </div>
+            <button type="submit" class="botao-primario">Cadastrar</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="pagina-dashboard" class="pagina" aria-labelledby="titulo-dashboard">
+      <h2 id="titulo-dashboard">Menu rápido</h2>
+      <div class="painel-dashboard">
+        <section class="menu-rapido" aria-label="Menu rápido">
+          <div class="grade-cartoes">
+            <button class="cartao-atalho" data-ir="pagina-registro-presenca" aria-label="Presença">
+              <img src="icone-presencadash.svg" alt="" class="icone-imagem"><strong>Presença</strong>
+            </button>
+            <button class="cartao-atalho" data-ir="pagina-registro-entrada" aria-label="Entradas">
+              <img src="icone-entradasdash.svg" alt="" class="icone-imagem"><strong>Entradas</strong>
+            </button>
+            <button class="cartao-atalho" data-ir="pagina-registro-saida" aria-label="Saídas">
+              <img src="icone-saidasdash.svg" alt="" class="icone-imagem"><strong>Saídas</strong>
+            </button>
+            <button class="cartao-atalho" data-ir="pagina-transf" aria-label="Transferências">
+              <img src="icone-transferenciasdash.svg" alt="" class="icone-imagem"><strong>Transferências</strong>
+            </button>
+            <button class="cartao-atalho" data-ir="pagina-sessoes-pendentes" aria-label="Sessões pendentes">
+              <img src="icone-sessoesdash.svg" alt="" class="icone-imagem"><strong>Sessões pendentes</strong>
+            </button>
+            <button class="cartao-atalho" data-ir="pagina-extrato-geral" aria-label="Extrato">
+              <img src="icone-extratodash.svg" alt="" class="icone-imagem"><strong>Extrato</strong>
+            </button>
+          </div>
+
+          <!-- GRÁFICO -->
+          <div class="card-grafico" aria-label="Gráfico de entradas e saídas">
+            <div class="grafico-cabecalho">
+              <span class="grafico-titulo">Entradas × Saídas — últimos 6 meses</span>
+            </div>
+            <canvas id="grafico-dashboard" height="130" aria-label="Gráfico de barras comparando entradas e saídas mensais"></canvas>
+          </div>
+        </section>
+
+        <aside class="painel-resumo" aria-label="Resumo financeiro">
+          <form class="filtros-resumo" id="form-filtro-dashboard" aria-label="Período">
+            <label for="campo-periodo" class="sr-apenas">Período</label>
+            <input class="campo-data" id="dashboard-data-ini" type="date" aria-label="Data inicial" />
+            <input class="campo-data" id="dashboard-data-fim" type="date" aria-label="Data final" />
+            <div class="grupo-botoes">
+              <button type="button" class="botao-filtro" data-range="mes-anterior">Mês anterior</button>
+              <button type="button" class="botao-filtro ativo" data-range="mes-atual">Mês atual</button>
+              <button type="button" class="botao-filtro" data-range="7d">7 dias</button>
+              <button type="button" class="botao-filtro" data-range="30d">30 dias</button>
+            </div>
+          </form>
+          <div class="grade-kpis" id="kpis-dashboard" role="list">
+            <div role="listitem" class="kpi"><span>Total de entradas</span><strong id="kpi-entradas">—</strong></div>
+            <div role="listitem" class="kpi"><span>Total de saídas</span><strong id="kpi-saidas">—</strong></div>
+            <div role="listitem" class="kpi"><span>Lucro total</span><strong id="kpi-lucro">—</strong></div>
+            <div role="listitem" class="kpi"><span>NFe emitida</span><strong id="kpi-nfe-emit">—</strong></div>
+            <div role="listitem" class="kpi"><span>NFe pendente</span><strong id="kpi-nfe-pend">—</strong></div>
+            <div role="listitem" class="kpi"><span>Total PF</span><strong id="kpi-pf">—</strong></div>
+            <div role="listitem" class="kpi"><span>Total PJ</span><strong id="kpi-pj">—</strong></div>
+            <div role="listitem" class="kpi"><span>Taxas cartão</span><strong id="kpi-taxas">—</strong></div>
+            <div role="listitem" class="kpi"><span>Retiradas</span><strong id="kpi-retiradas">—</strong></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section id="pagina-clientes" class="pagina" aria-labelledby="titulo-clientes">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→ clientes</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-clientes">Clientes cadastrados</h2>
+      <div class="barra-acoes">
+        <label for="busca-clientes" class="sr-apenas">Pesquisar clientes</label>
+        <input id="busca-clientes" type="search" placeholder="Pesquisar" class="camp-pesquisa" />
+      </div>
+      <ul class="lista-cartoes" id="lista-clientes"><li class="carregando">Carregando...</li></ul>
+      <div class="rodape-pagina-acoes">
+        <button class="botao-secundario" data-ir="pagina-dashboard">Cancelar</button>
+        <button class="botao-primario" data-ir="pagina-cadastro-cliente" id="btn-novo-cliente">+ novo cadastro</button>
+      </div>
+    </section>
+
+    <!-- CADASTRO DE CLIENTE -->
+    <section id="pagina-cadastro-cliente" class="pagina" aria-labelledby="titulo-cad-cliente">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→</li>
+          <li><a href="#" data-ir="pagina-clientes">clientes</a></li><li>→ cadastrar cliente</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-cad-cliente">Cadastro de clientes</h2>
+      <form class="formulario padrao" id="form-cliente">
+        <input type="hidden" id="cliente-id" value="" />
+        <div class="linha-form">
+          <div class="campo largura-grande">
+            <label for="cli-nome">Nome completo</label>
+            <input id="cli-nome" type="text" placeholder="Insira o nome" required />
+          </div>
+          <div class="campo largura-media">
+            <label for="cli-cel">Celular para contato</label>
+            <div class="grupo-telefone">
+              <select id="cli-ddi" aria-label="DDI"><option>+55</option><option>+1</option></select>
+              <input id="cli-cel" type="tel" placeholder="12 34567-8910" />
+            </div>
+          </div>
+          <div class="campo largura-media">
+            <label for="cli-tipo">Tipo de pessoa</label>
+            <select id="cli-tipo">
+              <option value="">Selecione</option>
+              <option value="PF">Pessoa Física</option>
+              <option value="PJ">Pessoa Jurídica</option>
+            </select>
+          </div>
+        </div>
+        <details class="bloco-avancado">
+          <summary>+ Avançado (opcional)</summary>
+          <div class="linha-form">
+            <div class="campo largura-grande"><label for="cli-cpf">CPF</label><input id="cli-cpf" type="text" placeholder="000.000.000-00" /></div>
+            <div class="campo largura-media"><label for="cli-nasc">Data de nascimento</label><input id="cli-nasc" type="date" /></div>
+            <div class="campo largura-media"><label for="cli-email">E-mail</label><input id="cli-email" type="email" placeholder="email@exemplo.com" /></div>
+          </div>
+          <div class="linha-form">
+            <div class="campo largura-media"><label for="cli-cep">CEP</label><input id="cli-cep" type="text" placeholder="00000-000" /></div>
+            <div class="campo largura-grande"><label for="cli-rua">Rua</label><input id="cli-rua" type="text" placeholder="Rua Exemplo" /></div>
+            <div class="campo largura-pequena"><label for="cli-num">Número</label><input id="cli-num" type="text" placeholder="123" /></div>
+          </div>
+          <div class="linha-form">
+            <div class="campo largura-grande"><label for="cli-comp">Complemento</label><input id="cli-comp" type="text" placeholder="Apto 5" /></div>
+            <div class="campo largura-media"><label for="cli-bairro">Bairro</label><input id="cli-bairro" type="text" placeholder="Cambuí" /></div>
+            <div class="campo largura-media"><label for="cli-uf">Estado</label><input id="cli-uf" type="text" placeholder="SP" /></div>
+          </div>
+          <div class="linha-form">
+            <div class="campo largura-media"><label for="cli-cidade">Cidade</label><input id="cli-cidade" type="text" placeholder="Campinas" /></div>
+            <div class="campo largura-media"><label for="cli-rede">Rede social</label><input id="cli-rede" type="text" placeholder="@" /></div>
+            <div class="campo largura-media"><label for="cli-obs">Observações de saúde</label><input id="cli-obs" type="text" placeholder="Alergias, vacinação..." /></div>
+          </div>
+        </details>
+        <div class="rodape-pagina-acoes">
+          <button type="button" class="botao-secundario" data-ir="pagina-clientes">Cancelar</button>
+          <button type="submit" class="botao-primario" id="btn-salvar-cliente">Cadastrar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SERVIÇOS -->
+    <section id="pagina-servicos" class="pagina" aria-labelledby="titulo-servicos">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→ serviços</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-servicos">Tipos de serviços cadastrados</h2>
+      <div class="barra-acoes">
+        <label for="busca-servicos" class="sr-apenas">Pesquisar serviços</label>
+        <input id="busca-servicos" type="search" placeholder="Pesquisar" class="camp-pesquisa" />
+      </div>
+      <ul class="lista-cartoes" id="lista-servicos"><li class="carregando">Carregando...</li></ul>
+      <div class="rodape-pagina-acoes">
+        <button class="botao-secundario" data-ir="pagina-dashboard">Cancelar</button>
+        <button class="botao-primario" data-ir="pagina-cadastrar-servico">+ novo cadastro</button>
+      </div>
+    </section>
+
+    <!-- CADASTRAR SERVIÇO -->
+    <section id="pagina-cadastrar-servico" class="pagina" aria-labelledby="titulo-cadastrar-servico">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→</li>
+          <li><a href="#" data-ir="pagina-servicos">serviços</a></li><li>→ cadastrar serviço</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-cadastrar-servico">Cadastro do tipo de serviço</h2>
+      <form class="formulario padrao" id="form-servico">
+        <input type="hidden" id="servico-id" value="" />
+        <div class="linha-form">
+          <div class="campo largura-grande"><label for="srv-nome">Nome do serviço</label><input id="srv-nome" type="text" placeholder="Informe o nome" required /></div>
+          <div class="campo largura-media"><label for="srv-valor">Valor (R$)</label><input id="srv-valor" type="number" step="0.01" placeholder="0,00" /></div>
+          <div class="campo largura-media"><label for="srv-tempo">Tempo (min)</label><input id="srv-tempo" type="number" placeholder="60" /></div>
+        </div>
+        <fieldset class="bloco-descontos">
+          <legend>Regra de descontos</legend>
+          <div id="container-descontos">
+            <div class="linha-desconto">
+              <div class="campo"><label>Qtd de sessões</label><input type="number" name="desc-qtd" placeholder="00" /></div>
+              <div class="campo"><label>Desconto (%)</label><input type="text" name="desc-pct" placeholder="%" /></div>
+            </div>
+          </div>
+          <button type="button" class="link-menor" id="adicionar-desconto">+ adicionar faixa</button>
+        </fieldset>
+        <div class="rodape-pagina-acoes">
+          <button type="button" class="botao-secundario" data-ir="pagina-servicos">Cancelar</button>
+          <button type="submit" class="botao-primario">Salvar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- FORMAS DE PAGAMENTO - LISTA -->
+    <section id="pagina-formas-lista" class="pagina" aria-labelledby="titulo-formas-lista">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→ formas de pagamento</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-formas-lista">Pagamentos cadastrados</h2>
+      <ul class="lista-cartoes" id="lista-formas"><li class="carregando">Carregando...</li></ul>
+      <div class="rodape-pagina-acoes">
+        <button class="botao-secundario" data-ir="pagina-dashboard">Cancelar</button>
+        <button class="botao-primario" data-ir="pagina-cadastrar-forma">+ novo cadastro</button>
+      </div>
+    </section>
+
+    <!-- CADASTRAR FORMA DE PAGAMENTO -->
+    <section id="pagina-cadastrar-forma" class="pagina" aria-labelledby="titulo-cadastrar-forma">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→</li>
+          <li><a href="#" data-ir="pagina-formas-lista">formas de pagamento</a></li><li>→ cadastrar</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-cadastrar-forma">Cadastro de pagamento</h2>
+      <form class="formulario padrao" id="form-forma">
+        <input type="hidden" id="forma-id" value="" />
+        <div class="linha-form">
+          <div class="campo largura-grande">
+            <label for="fp-nome">Nome da forma de pagamento</label>
+            <input id="fp-nome" type="text" placeholder="Ex.: Dinheiro, Pix, Débito" required />
+          </div>
+          <fieldset class="campo largura-media radios-pills">
+            <legend>Possui juros?</legend>
+            <div class="grupo-pills" role="radiogroup">
+              <label class="pill"><input type="radio" name="fp-juros" value="sim" /><span>Sim</span></label>
+              <label class="pill"><input type="radio" name="fp-juros" value="nao" checked /><span>Não</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="linha-form bloco-juros oculto">
+          <div class="campo"><label for="fp-percentual">% de juros</label><input id="fp-percentual" type="number" step="0.01" placeholder="0,00" /></div>
+          <div class="campo"><label for="fp-custo">Custo por transação (R$)</label><input id="fp-custo" type="number" step="0.01" placeholder="0,00" /></div>
+        </div>
+        <div class="rodape-pagina-acoes">
+          <button type="button" class="botao-secundario" data-ir="pagina-formas-lista">Cancelar</button>
+          <button type="submit" class="botao-primario">Salvar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- REGISTRO DE PRESENÇA -->
+    <section id="pagina-registro-presenca" class="pagina" aria-labelledby="titulo-reg-presenca">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→ registro de presença</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-reg-presenca">Registro de presença</h2>
+      <form class="formulario padrao" id="form-presenca">
+        <div class="linha-form">
+          <div class="campo largura-grande">
+            <label for="rp-servico">Nome do serviço</label>
+            <select id="rp-servico"><option value="">Selecione</option></select>
+          </div>
+          <div class="campo largura-grande">
+            <label for="rp-cliente">Cliente</label>
+            <input id="rp-cliente" type="text" placeholder="Digite o nome do cliente" list="lista-clientes-datalist" />
+            <datalist id="lista-clientes-datalist"></datalist>
+            <input type="hidden" id="rp-cliente-id" />
+          </div>
+        </div>
+        <div class="linha-form">
+          <div class="campo largura-media">
+            <label for="rp-data">Data</label>
+            <input id="rp-data" type="date" required />
+          </div>
+        </div>
+        <div class="rodape-pagina-acoes">
+          <button type="button" class="botao-secundario" data-ir="pagina-dashboard">Cancelar</button>
+          <button type="submit" class="botao-primario">Salvar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SESSÕES PENDENTES -->
+    <section id="pagina-sessoes-pendentes" class="pagina" aria-labelledby="titulo-sessoes">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→ sessões pendentes</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-sessoes">Sessões pendentes</h2>
+      <form class="barra-acoes" id="form-filtro-sessoes">
+        <label for="filtro-cliente-sessoes" class="sr-apenas">Cliente</label>
+        <input id="filtro-cliente-sessoes" type="search" placeholder="Filtrar por cliente" />
+        <button class="botao-primario" type="submit">Filtrar</button>
+      </form>
+      <div class="tabela-responsiva tabela-scroll" role="region" aria-label="Sessões pendentes">
+        <table class="tabela">
+          <thead><tr>
+            <th>Data de compra</th><th>Serviço</th><th>Cliente</th>
+            <th>Pagas</th><th>Utilizadas</th><th>Pendentes</th>
+          </tr></thead>
+          <tbody id="tbody-sessoes"><tr><td colspan="6" class="carregando">Carregando...</td></tr></tbody>
+          <tfoot><tr>
+            <td colspan="5" class="alinha-direita"><strong>Total pendentes</strong></td>
+            <td><strong id="total-pendentes">—</strong></td>
+          </tr></tfoot>
+        </table>
+      </div>
+      <div class="rodape-pagina-acoes">
+        <button class="botao-secundario" data-ir="pagina-dashboard">Cancelar</button>
+        <button class="botao-primario" type="button" id="baixar-csv-sessoes">Baixar CSV</button>
+      </div>
+    </section>
+
+    <!-- REGISTRO DE ENTRADA -->
+    <section id="pagina-registro-entrada" class="pagina" aria-labelledby="titulo-reg-entrada">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→ registro de entradas</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-reg-entrada">Registro de entradas</h2>
+      <form class="formulario padrao" id="form-entrada">
+        <div class="linha-form">
+          <div class="campo">
+            <label for="re-servico">Serviço</label>
+            <select id="re-servico"><option value="">Selecione</option></select>
+          </div>
+          <div class="campo">
+            <label for="re-cliente">Cliente</label>
+            <input id="re-cliente" type="text" placeholder="Digite o nome" list="datalist-clientes-entrada" />
+            <datalist id="datalist-clientes-entrada"></datalist>
+            <input type="hidden" id="re-cliente-id" />
+          </div>
+        </div>
+        <div class="linha-form">
+          <div class="campo">
+            <label for="re-forma">Forma de pagamento</label>
+            <select id="re-forma"><option value="">Selecione</option></select>
+          </div>
+          <div class="campo">
+            <label for="re-qtd">Qtd de sessões</label>
+            <select id="re-qtd">
+              <option value="">Selecione</option>
+              <option>1</option><option>2</option><option>3</option>
+              <option>5</option><option>7</option><option>10</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="re-desc">Desconto (%)</label>
+            <input id="re-desc" type="number" step="0.01" placeholder="0" />
+          </div>
+          <div class="campo">
+            <label for="re-total">Valor total (R$)</label>
+            <input id="re-total" type="number" step="0.01" placeholder="0,00" />
+          </div>
+        </div>
+        <div class="linha-form">
+          <div class="campo">
+            <label for="re-data">Data</label>
+            <input id="re-data" type="date" required />
+          </div>
+          <fieldset class="campo radios-pills">
+            <legend>Nota fiscal emitida?</legend>
+            <div class="grupo-pills" role="radiogroup">
+              <label class="pill"><input type="radio" name="re-nf" value="sim" checked /><span>Sim</span></label>
+              <label class="pill"><input type="radio" name="re-nf" value="nao" /><span>Não</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="campo radios-pills">
+            <legend>1ª sessão já realizada?</legend>
+            <div class="grupo-pills" role="radiogroup">
+              <label class="pill"><input type="radio" name="re-s1" value="sim" checked /><span>Sim</span></label>
+              <label class="pill"><input type="radio" name="re-s1" value="nao" /><span>Não</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="rodape-pagina-acoes">
+          <button type="button" class="botao-secundario" data-ir="pagina-dashboard">Cancelar</button>
+          <button type="submit" class="botao-primario">Salvar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- REGISTRO DE SAÍDA -->
+    <section id="pagina-registro-saida" class="pagina" aria-labelledby="titulo-reg-saida">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→ registro de saída</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-reg-saida">Registro de saída</h2>
+      <form class="formulario padrao" id="form-saida">
+        <div class="linha-form">
+          <div class="campo"><label for="rs-data">Data</label><input id="rs-data" type="date" required /></div>
+          <div class="campo"><label for="rs-valor">Valor pago (R$)</label><input id="rs-valor" type="number" step="0.01" placeholder="0,00" required /></div>
+          <div class="campo">
+            <label for="rs-forma">Forma de pagamento</label>
+            <select id="rs-forma"><option value="">Selecione (opcional)</option></select>
+          </div>
+        </div>
+        <div class="linha-form">
+          <div class="campo largura-grande">
+            <label for="rs-desc">Descrição do gasto*</label>
+            <input id="rs-desc" type="text" placeholder="Ex.: Manutenção, material..." required />
+          </div>
+        </div>
+        <div class="rodape-pagina-acoes">
+          <button type="button" class="botao-secundario" data-ir="pagina-dashboard">Cancelar</button>
+          <button type="submit" class="botao-primario">Salvar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- REGISTRO DE TRANSFERÊNCIA -->
+    <section id="pagina-transf" class="pagina" aria-labelledby="titulo-transf">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→ registro de transferência</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-transf">Registro de transferência</h2>
+      <form class="formulario padrao" id="form-transf">
+        <div class="linha-form">
+          <div class="campo"><label for="rt-data">Data</label><input id="rt-data" type="date" required /></div>
+          <div class="campo"><label for="rt-valor">Valor retirado (R$)</label><input id="rt-valor" type="number" step="0.01" placeholder="0,00" required /></div>
+        </div>
+        <div class="linha-form">
+          <div class="campo largura-grande">
+            <label for="rt-obs">Observação</label>
+            <input id="rt-obs" type="text" placeholder="Ex.: Aluguel, conta de água..." />
+          </div>
+        </div>
+        <div class="rodape-pagina-acoes">
+          <button type="button" class="botao-secundario" data-ir="pagina-dashboard">Cancelar</button>
+          <button type="submit" class="botao-primario">Salvar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- EXTRATO DE ENTRADAS -->
+    <section id="pagina-extrato-entradas" class="pagina" aria-labelledby="titulo-extrato-entradas">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→ extrato de entradas</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-extrato-entradas">Extrato de entradas</h2>
+      <form class="barra-acoes" id="form-filtro-entradas">
+        <div class="periodo-data">
+          <input class="campo-data" id="ent-ini" type="date" /><input class="campo-data" id="ent-fim" type="date" />
+        </div>
+        <button class="botao-primario" type="submit">Filtrar</button>
+      </form>
+      <div class="tabela-responsiva tabela-scroll">
+        <table class="tabela">
+          <thead><tr><th>Data</th><th>Serviço</th><th>Cliente</th><th>Sessões</th><th>Pagamento</th><th class="alinha-direita">Valor</th><th></th></tr></thead>
+          <tbody id="tbody-entradas"><tr><td colspan="7" class="carregando">Carregando...</td></tr></tbody>
+          <tfoot><tr><td colspan="5" class="alinha-direita"><strong>Total</strong></td><td class="alinha-direita"><strong id="total-entradas">—</strong></td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="rodape-pagina-acoes">
+        <button class="botao-secundario" data-ir="pagina-dashboard">Cancelar</button>
+        <button class="botao-primario" type="button" id="baixar-csv-entradas">Baixar CSV</button>
+      </div>
+    </section>
+
+    <!-- EXTRATO DE SAÍDAS -->
+    <section id="pagina-extrato-saidas" class="pagina" aria-labelledby="titulo-extrato-saidas">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→ extrato de saídas</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-extrato-saidas">Extrato de saídas</h2>
+      <form class="barra-acoes" id="form-filtro-saidas">
+        <div class="periodo-data">
+          <input class="campo-data" id="sai-ini" type="date" /><input class="campo-data" id="sai-fim" type="date" />
+        </div>
+        <button class="botao-primario" type="submit">Filtrar</button>
+      </form>
+      <div class="tabela-responsiva tabela-scroll">
+        <table class="tabela">
+          <thead><tr><th>Data</th><th>Descrição</th><th>Pagamento</th><th class="alinha-direita">Valor</th><th></th></tr></thead>
+          <tbody id="tbody-saidas"><tr><td colspan="5" class="carregando">Carregando...</td></tr></tbody>
+          <tfoot><tr><td colspan="3" class="alinha-direita"><strong>Total</strong></td><td class="alinha-direita"><strong id="total-saidas">—</strong></td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="rodape-pagina-acoes">
+        <button class="botao-secundario" data-ir="pagina-dashboard">Cancelar</button>
+        <button class="botao-primario" type="button" id="baixar-csv-saidas">Baixar CSV</button>
+      </div>
+    </section>
+
+    <!-- EXTRATO DE TRANSFERÊNCIAS -->
+    <section id="pagina-extrato-transferencias" class="pagina" aria-labelledby="titulo-extrato-transferencias">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→ extrato de transferências</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-extrato-transferencias">Extrato de transferências</h2>
+      <form class="barra-acoes" id="form-filtro-transf">
+        <div class="periodo-data">
+          <input class="campo-data" id="tr-ini" type="date" /><input class="campo-data" id="tr-fim" type="date" />
+        </div>
+        <button class="botao-primario" type="submit">Filtrar</button>
+      </form>
+      <div class="tabela-responsiva tabela-scroll">
+        <table class="tabela">
+          <thead><tr><th>Data</th><th>Observação</th><th class="alinha-direita">Valor</th><th></th></tr></thead>
+          <tbody id="tbody-transf"><tr><td colspan="4" class="carregando">Carregando...</td></tr></tbody>
+          <tfoot><tr><td colspan="2" class="alinha-direita"><strong>Total</strong></td><td class="alinha-direita"><strong id="total-transf">—</strong></td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="rodape-pagina-acoes">
+        <button class="botao-secundario" data-ir="pagina-dashboard">Cancelar</button>
+        <button class="botao-primario" type="button" id="baixar-csv-transferencias">Baixar CSV</button>
+      </div>
+    </section>
+
+    <!-- EXTRATO GERAL -->
+    <section id="pagina-extrato-geral" class="pagina" aria-labelledby="titulo-extrato-geral">
+      <header class="cabecalho-pagina">
+        <nav aria-label="Trilha de navegação" class="trilha"><ol>
+          <li><a href="#" data-ir="pagina-dashboard">home</a></li><li>→ extrato geral</li>
+        </ol></nav>
+      </header>
+      <h2 id="titulo-extrato-geral">Extrato geral</h2>
+      <form class="barra-acoes" id="form-filtro-geral">
+        <div class="periodo-data">
+          <input class="campo-data" id="ger-ini" type="date" /><input class="campo-data" id="ger-fim" type="date" />
+        </div>
+        <button class="botao-primario" type="submit">Filtrar</button>
+      </form>
+      <div class="tabela-responsiva tabela-scroll">
+        <table class="tabela">
+          <thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Cliente/destinatário</th><th>Pagamento</th><th class="alinha-direita">Valor</th></tr></thead>
+          <tbody id="tbody-geral"><tr><td colspan="6" class="carregando">Carregando...</td></tr></tbody>
+          <tfoot><tr><td colspan="5" class="alinha-direita"><strong>Saldo</strong></td><td class="alinha-direita"><strong id="total-geral">—</strong></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="rodape-pagina-acoes">
+        <button class="botao-secundario" data-ir="pagina-dashboard">Cancelar</button>
+        <button class="botao-primario" type="button" id="baixar-csv-geral">Baixar CSV</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="rodape-site" role="contentinfo">
+  <div class="conteudo-rodape">
+    <span>© Esteticash — Todos os direitos reservados</span>
+  </div>
+</footer>
+</body>
+</html>
