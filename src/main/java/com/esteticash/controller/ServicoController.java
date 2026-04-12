@@ -22,6 +22,21 @@ public class ServicoController {
         return usuarioService.buscarPorEmail(auth.getName());
     }
 
+    private Integer toInt(Object val) {
+        if (val == null) return null;
+        if (val instanceof Number) return ((Number) val).intValue();
+        try { return Integer.parseInt(val.toString().trim()); }
+        catch (NumberFormatException e) { return null; }
+    }
+
+    private BigDecimal toBD(Object val) {
+        if (val == null) return null;
+        String s = val.toString().trim().replace(",", ".");
+        if (s.isEmpty()) return null;
+        try { return new BigDecimal(s); }
+        catch (NumberFormatException e) { return null; }
+    }
+
     @GetMapping
     public List<Servico> listar(@RequestParam(required = false) String q, Authentication auth) {
         return service.buscar(usuario(auth).getId(), q);
@@ -37,22 +52,17 @@ public class ServicoController {
         Servico s = Servico.builder()
                 .usuario(usuario(auth))
                 .nome((String) body.get("nome"))
-                .valor(body.get("valor") != null
-                        ? new BigDecimal(body.get("valor").toString()) : null)
-                .tempoMinutos(body.get("tempoMinutos") != null
-                        ? ((Number) body.get("tempoMinutos")).intValue() : null)
+                .valor(toBD(body.get("valor")))
+                .tempoMinutos(toInt(body.get("tempoMinutos")))
                 .build();
 
-        // descontos
         if (body.get("descontos") instanceof List<?> lista) {
             for (Object item : lista) {
                 if (item instanceof Map<?,?> m) {
                     DescontoServico d = DescontoServico.builder()
                             .servico(s)
-                            .qtdSessoes(m.get("qtdSessoes") != null
-                                    ? ((Number) m.get("qtdSessoes")).intValue() : null)
-                            .percentualDesconto(m.get("percentualDesconto") != null
-                                    ? new BigDecimal(m.get("percentualDesconto").toString()) : null)
+                            .qtdSessoes(toInt(m.get("qtdSessoes")))
+                            .percentualDesconto(toBD(m.get("percentualDesconto")))
                             .build();
                     s.getDescontos().add(d);
                 }
@@ -64,11 +74,9 @@ public class ServicoController {
     @PutMapping("/{id}")
     public ResponseEntity<Servico> editar(@PathVariable Long id, @RequestBody Map<String, Object> body) {
         Servico s = service.buscarPorId(id);
-        if (body.containsKey("nome")) s.setNome((String) body.get("nome"));
-        if (body.containsKey("valor") && body.get("valor") != null)
-            s.setValor(new BigDecimal(body.get("valor").toString()));
-        if (body.containsKey("tempoMinutos") && body.get("tempoMinutos") != null)
-            s.setTempoMinutos(((Number) body.get("tempoMinutos")).intValue());
+        if (body.containsKey("nome"))         s.setNome((String) body.get("nome"));
+        if (body.containsKey("valor"))        s.setValor(toBD(body.get("valor")));
+        if (body.containsKey("tempoMinutos")) s.setTempoMinutos(toInt(body.get("tempoMinutos")));
         return ResponseEntity.ok(service.salvar(s));
     }
 

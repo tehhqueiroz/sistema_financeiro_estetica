@@ -428,19 +428,37 @@ async function editarServico(id) {
 document.getElementById('form-servico')?.addEventListener('submit', async e => {
   e.preventDefault();
   const id = document.getElementById('servico-id').value;
-  const qtds  = [...document.querySelectorAll('[name="desc-qtd"]')].map(i => i.value).filter(Boolean);
-  const pcts  = [...document.querySelectorAll('[name="desc-pct"]')].map(i => i.value).filter(Boolean);
-  const descontos = qtds.map((q, i) => ({ qtdSessoes: parseInt(q), percentualDesconto: parseFloat(pcts[i]) }));
+
+  const valorRaw = document.getElementById('srv-valor').value.trim();
+  const tempoRaw = document.getElementById('srv-tempo').value.trim();
+
+  const qtds = [...document.querySelectorAll('[name="desc-qtd"]')].map(i => i.value.trim()).filter(Boolean);
+  const pcts = [...document.querySelectorAll('[name="desc-pct"]')].map(i => i.value.trim()).filter(Boolean);
+  const descontos = qtds
+    .map((q, idx) => ({
+      qtdSessoes: parseInt(q, 10),
+      percentualDesconto: parseFloat((pcts[idx] || '0').replace(',', '.'))
+    }))
+    .filter(d => !isNaN(d.qtdSessoes));
+
   const body = {
-    nome: document.getElementById('srv-nome').value,
-    valor: document.getElementById('srv-valor').value || null,
-    tempoMinutos: document.getElementById('srv-tempo').value || null,
+    nome: document.getElementById('srv-nome').value.trim(),
+    valor: valorRaw ? parseFloat(valorRaw.replace(',', '.')) : null,
+    tempoMinutos: tempoRaw ? parseInt(tempoRaw, 10) : null,
     descontos
   };
+
   const url    = id ? `/api/servicos/${id}` : '/api/servicos';
   const method = id ? 'PUT' : 'POST';
   const res = await api(url, method, body);
-  if (res?.ok) irPara('pagina-servicos');
+
+  if (!res) return;
+  if (res.ok) {
+    irPara('pagina-servicos');
+  } else {
+    const err = await res.json().catch(() => ({}));
+    alert('Erro ao salvar servico: ' + (err.message || err.erro || res.status));
+  }
 });
 
 document.getElementById('adicionar-desconto')?.addEventListener('click', () => {

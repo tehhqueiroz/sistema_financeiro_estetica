@@ -29,6 +29,7 @@ public class Servico {
     private Integer tempoMinutos;
 
     @OneToMany(mappedBy = "servico", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<DescontoServico> descontos = new ArrayList<>();
 
     @Column(updatable = false)
